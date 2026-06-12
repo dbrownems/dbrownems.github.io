@@ -6,7 +6,7 @@ tags: [power-bi, availability-groups, read-only-routing, application-intent, mul
 ---
 
 You have a SQL Server [Always On Availability Group][ag-overview], and
-you'd like your Power BI model refreshes to hit a readable secondary
+you'd like your Power BI model refreshes and DirectQuery to hit a readable secondary
 instead of pounding the primary. The "right" thing to do is to connect
 with `ApplicationIntent=ReadOnly` so the AG listener routes the
 connection to a read-only replica via [read-only routing][ro-routing].
@@ -21,9 +21,8 @@ intents.
 
 ## Option 1 — Connect directly to the read-only replica
 
-The simplest option, if you have a routable name for a secondary
-replica, is to just point `Sql.Database` at it. No special connection
-options needed:
+The simplest option is to just point `Sql.Database` at a instance hosting a readable replica. 
+No special connection options needed:
 
 ```m
 let
@@ -35,11 +34,11 @@ in
 ```
 
 This works, but it bypasses the AG listener entirely. If that secondary
-goes down or its role changes, your model is broken until someone edits
+goes down  your model is broken until someone edits
 the M. It also doesn't get you any of the niceties of `ApplicationIntent`
 — SQL Server doesn't know this connection "wants" to be read-only, so
-nothing prevents an accidental write if the replica is currently
-read/write.
+if the primary replica fails over to your target node you'll be connecting
+to the primary instead of a readable replica.
 
 ## Option 2 — Use `MultiSubnetFailover=true` against the listener
 
