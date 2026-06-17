@@ -7,11 +7,8 @@ tags: [power-bi, availability-groups, read-only-routing, application-intent, mul
 
 You have a SQL Server [Always On Availability Group][ag-overview], and
 you'd like your Power BI model refreshes and DirectQuery to hit a readable secondary
-instead of pounding the primary. The "right" thing to do is to connect
-with `ApplicationIntent=ReadOnly` so the AG listener routes the
-connection to a read-only replica via [read-only routing][ro-routing].
-The question is: how do you actually get the Power BI / Power Query
-stack to send `ApplicationIntent=ReadOnly` on its connection?
+instead of pounding the primary. The question is: how do you actually get the Power BI / Power Query
+stack to connect to a readable replia?
 
 Short answer: **two options**, and neither of them is a property of the
 Fabric/Power BI *connection* object. Both of them live in the **Power
@@ -34,8 +31,8 @@ in
 ```
 
 This works, but it bypasses the AG listener entirely. If that secondary
-goes down  your model is broken until someone edits
-the M. It also doesn't get you any of the niceties of `ApplicationIntent`
+goes down your model is broken until it's back up or someone edits
+the M. It also doesn't get you the behavior of `ApplicationIntent`
 — SQL Server doesn't know this connection "wants" to be read-only, so
 if the primary replica fails over to your target node you'll be connecting
 to the primary instead of a readable replica.
